@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import type {
   PoiCategory,
@@ -36,11 +37,22 @@ const POI_TYPE_PREFIX: Record<PoiType, string> = {
 };
 
 // ============================================================================
-// Helpers de Archivo, Validación y Seguridad
+// Helpers de Archivo, Supabase Híbrido, Validación y Seguridad
 // ============================================================================
 
 const DATA_DIR = path.join(process.cwd(), 'public', 'data');
 const POIS_FILE = path.join(DATA_DIR, 'puntos_interes.geojson');
+
+function getSupabaseServerClient(requireAdmin: boolean): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '';
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '';
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '';
+  const key = requireAdmin ? serviceKey : serviceKey || anonKey;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 function errorJson(error: string, status: number): NextResponse {
   return NextResponse.json({ ok: false, error }, { status });
@@ -76,6 +88,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function round6(val: number): number {
+  return Math.round(val * 1e6) / 1e6;
+}
+
 function nextPoiCode(tipo: PoiType, existing: PoisFeatureCollection['features']): string {
   const prefix = POI_TYPE_PREFIX[tipo];
   const used = new Set(existing.map((f) => f.properties.codigo));
@@ -103,12 +119,29 @@ async function writePoisFile(data: PoisFeatureCollection): Promise<void> {
   await fs.writeFile(POIS_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf-8');
 }
 
+async function readPoisFromSupabase(client: SupabaseClient): Promise<PoisFeatureCollection> {
+  const { data, error } = await client.rpc('campo_listar_puntos');
+  if (error || !data) {
+    throw new Error(error?.message ?? 'No se pudieron leer los puntos desde Supabase');
+  }
+  return data as PoisFeatureCollection;
+}
+
 // ============================================================================
 // Handlers HTTP: GET / POST / PATCH / DELETE
 // ============================================================================
 
 export async function GET(): Promise<NextResponse> {
   try {
+    const sb = getSupabaseServerClient(false);
+    if (sb) {
+      try {
+        const puntos = await readPoisFromSupabase(sb);
+        return NextResponse.json({ ok: true, puntos }, { status: 200 });
+      } catch {
+        // Fallback silencioso a GeoJSON estático si Supabase aún no tiene cargadas las tablas
+      }
+    }
     const puntos = await readPoisFile();
     return NextResponse.json({ ok: true, puntos }, { status: 200 });
   } catch (err) {
@@ -162,23 +195,43 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     nombre = rawPoi.nombre.trim();
   }
 
+  const [lng, lat] = [round6(rawPoi.coordinates[0]), round6(rawPoi.coordinates[1])];
+  const categoria = POI_TYPE_TO_CATEGORY[rawPoi.tipo];
+
   try {
+    const sb = getSupabaseServerClient(true);
+    if (sb) {
+      const current = await readPoisFromSupabase(sb);
+      const id = `poi-${randomUUID().slice(0, 8)}`;
+      const codigo = nextPoiCode(rawPoi.tipo, current.features);
+      const { data, error } = await sb.rpc('campo_crear_punto', {
+        p_id: id,
+        p_codigo: codigo,
+        p_tipo: rawPoi.tipo,
+        p_categoria: categoria,
+        p_nombre: nombre,
+        p_lng: lng,
+        p_lat: lat,
+      });
+      if (error || !data) {
+        return errorJson(error?.message ?? 'Error al insertar punto en Supabase', 500);
+      }
+      const res = data as { feature: PoiFeature; puntos: PoisFeatureCollection };
+      return NextResponse.json({ ok: true, feature: res.feature, puntos: res.puntos }, { status: 201 });
+    }
+
     const puntos = await readPoisFile();
     const id = `poi-${randomUUID().slice(0, 8)}`;
     const codigo = nextPoiCode(rawPoi.tipo, puntos.features);
-    const [lng, lat] = rawPoi.coordinates;
 
     const feature: PoiFeature = {
       type: 'Feature',
-      geometry: {
-        type: 'Point',
-        coordinates: [Math.round(lng * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6],
-      },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
       properties: {
         id,
         codigo,
         tipo: rawPoi.tipo,
-        categoria: POI_TYPE_TO_CATEGORY[rawPoi.tipo],
+        categoria,
         nombre,
         edificio_codigo: null,
         edificio_nombre: null,
@@ -229,7 +282,8 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const puntos = await readPoisFile();
+    const sb = getSupabaseServerClient(true);
+    const puntos = sb ? await readPoisFromSupabase(sb) : await readPoisFile();
     const feature = puntos.features.find((f) => f.properties.id === body.id);
     if (!feature) {
       return errorJson(`Punto de interés no encontrado: ${body.id}`, 404);
@@ -237,14 +291,16 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
 
     const patch = body.patch;
     const nextProps: PoiProperties = { ...feature.properties };
-    let nextCoordinates: [number, number] | null = null;
+    let nextCoordinates: [number, number] = [
+      round6(feature.geometry.coordinates[0]),
+      round6(feature.geometry.coordinates[1]),
+    ];
 
     if (patch.coordinates !== undefined) {
       if (!isWithinMaxBounds(patch.coordinates)) {
         return errorJson('Coordenadas fuera de los límites válidos del campus (MAX_BOUNDS)', 400);
       }
-      const [lng, lat] = patch.coordinates;
-      nextCoordinates = [Math.round(lng * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6];
+      nextCoordinates = [round6(patch.coordinates[0]), round6(patch.coordinates[1])];
     }
 
     if (patch.tipo !== undefined) {
@@ -270,9 +326,27 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
       nextProps.nombre = patch.nombre.trim();
     }
 
-    if (nextCoordinates) {
-      feature.geometry.coordinates = nextCoordinates;
+    if (sb) {
+      const { data, error } = await sb.rpc('campo_actualizar_punto', {
+        p_id: body.id,
+        p_codigo: nextProps.codigo,
+        p_tipo: nextProps.tipo,
+        p_categoria: nextProps.categoria,
+        p_nombre: nextProps.nombre,
+        p_lng: nextCoordinates[0],
+        p_lat: nextCoordinates[1],
+      });
+      if (error) {
+        return errorJson(error.message, 500);
+      }
+      if (!data) {
+        return errorJson(`Punto de interés no encontrado: ${body.id}`, 404);
+      }
+      const res = data as { feature: PoiFeature; puntos: PoisFeatureCollection };
+      return NextResponse.json({ ok: true, feature: res.feature, puntos: res.puntos }, { status: 200 });
     }
+
+    feature.geometry.coordinates = nextCoordinates;
     feature.properties = nextProps;
     await writePoisFile(puntos);
 
@@ -293,6 +367,19 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
+    const sb = getSupabaseServerClient(true);
+    if (sb) {
+      const { data, error } = await sb.rpc('campo_eliminar_punto', { p_id: id });
+      if (error) {
+        return errorJson(error.message, 500);
+      }
+      if (!data) {
+        return errorJson(`Punto de interés no encontrado: ${id}`, 404);
+      }
+      const res = data as { deletedId: string; puntos: PoisFeatureCollection };
+      return NextResponse.json({ ok: true, deletedId: res.deletedId, puntos: res.puntos }, { status: 200 });
+    }
+
     const puntos = await readPoisFile();
     const index = puntos.features.findIndex((f) => f.properties.id === id);
     if (index === -1) {

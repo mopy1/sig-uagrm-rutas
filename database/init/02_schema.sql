@@ -128,6 +128,7 @@ CREATE INDEX IF NOT EXISTS idx_punto_interes_categoria ON public.punto_interes (
 CREATE OR REPLACE FUNCTION public.armar_red()
 RETURNS integer
 LANGUAGE plpgsql
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_nodos integer := 0;
@@ -168,6 +169,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.trg_sendero_armar_red()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public, extensions
 AS $$
 BEGIN
   PERFORM public.armar_red();
@@ -196,6 +198,7 @@ CREATE OR REPLACE FUNCTION public.ruta(
 RETURNS jsonb
 LANGUAGE plpgsql
 STABLE
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_origen_pt    geometry(Point, 4326) := st_setsrid(st_makepoint(o_lon, o_lat), 4326);
@@ -376,6 +379,7 @@ RETURNS TABLE (
 )
 LANGUAGE sql
 STABLE
+SET search_path = public, extensions
 AS $$
   WITH termino AS (
     SELECT unaccent(lower(trim(coalesce(q, '')))) AS needle
@@ -444,7 +448,8 @@ $$;
 -- 6. Vista Resumen de Infraestructura del Campus
 -- ----------------------------------------------------------------------------
 
-CREATE OR REPLACE VIEW public.v_resumen_infraestructura AS
+CREATE OR REPLACE VIEW public.v_resumen_infraestructura
+WITH (security_invoker = true) AS
 SELECT
   (SELECT count(*)::integer FROM public.edificio) AS total_edificios,
   (SELECT round(coalesce(sum(area_m2), 0)::numeric, 2) FROM public.edificio) AS area_construida_m2,
@@ -464,6 +469,205 @@ SELECT
       GROUP BY categoria
     ) sub
   ) AS puntos_por_categoria;
+
+-- ----------------------------------------------------------------------------
+-- 6.1. RPCs GeoJSON para /api/campo (Vercel + Supabase Cloud)
+-- ----------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.campo_listar_puntos()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = public, extensions
+AS $$
+  SELECT jsonb_build_object(
+    'type', 'FeatureCollection',
+    'features', coalesce(
+      (
+        SELECT jsonb_agg(
+          jsonb_build_object(
+            'type', 'Feature',
+            'geometry', jsonb_build_object(
+              'type', 'Point',
+              'coordinates', jsonb_build_array(
+                round(st_x(p.geom)::numeric, 6),
+                round(st_y(p.geom)::numeric, 6)
+              )
+            ),
+            'properties', jsonb_build_object(
+              'id', p.id,
+              'codigo', p.codigo,
+              'tipo', p.tipo,
+              'categoria', p.categoria,
+              'nombre', p.nombre,
+              'edificio_codigo', p.edificio_codigo,
+              'edificio_nombre', p.edificio_nombre,
+              'piso', p.piso,
+              'accesible', p.accesible,
+              'nota', p.nota,
+              'horario', p.horario,
+              'telefono', p.telefono,
+              'extintor_agente', p.extintor_agente,
+              'extintor_kg', p.extintor_kg,
+              'extintor_vence', p.extintor_vence,
+              'foto_url', p.foto_url,
+              'creado_en', p.creado_en
+            )
+          )
+          ORDER BY p.creado_en ASC, p.codigo ASC
+        )
+        FROM public.punto_interes p
+      ),
+      '[]'::jsonb
+    )
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.campo_crear_punto(
+  p_id text,
+  p_codigo text,
+  p_tipo text,
+  p_categoria text,
+  p_nombre text,
+  p_lng double precision,
+  p_lat double precision
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE
+SECURITY INVOKER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_row public.punto_interes;
+  v_feature jsonb;
+BEGIN
+  INSERT INTO public.punto_interes (
+    id, codigo, tipo, categoria, nombre, piso, accesible, geom
+  )
+  VALUES (
+    p_id,
+    p_codigo,
+    p_tipo,
+    p_categoria,
+    p_nombre,
+    0,
+    true,
+    st_setsrid(st_makepoint(round(p_lng::numeric, 6)::double precision, round(p_lat::numeric, 6)::double precision), 4326)
+  )
+  RETURNING * INTO v_row;
+
+  v_feature := jsonb_build_object(
+    'type', 'Feature',
+    'geometry', jsonb_build_object(
+      'type', 'Point',
+      'coordinates', jsonb_build_array(round(st_x(v_row.geom)::numeric, 6), round(st_y(v_row.geom)::numeric, 6))
+    ),
+    'properties', jsonb_build_object(
+      'id', v_row.id,
+      'codigo', v_row.codigo,
+      'tipo', v_row.tipo,
+      'categoria', v_row.categoria,
+      'nombre', v_row.nombre,
+      'edificio_codigo', v_row.edificio_codigo,
+      'edificio_nombre', v_row.edificio_nombre,
+      'piso', v_row.piso,
+      'accesible', v_row.accesible,
+      'nota', v_row.nota,
+      'horario', v_row.horario,
+      'telefono', v_row.telefono,
+      'extintor_agente', v_row.extintor_agente,
+      'extintor_kg', v_row.extintor_kg,
+      'extintor_vence', v_row.extintor_vence,
+      'foto_url', v_row.foto_url,
+      'creado_en', v_row.creado_en
+    )
+  );
+
+  RETURN jsonb_build_object('feature', v_feature, 'puntos', public.campo_listar_puntos());
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.campo_actualizar_punto(
+  p_id text,
+  p_codigo text,
+  p_tipo text,
+  p_categoria text,
+  p_nombre text,
+  p_lng double precision,
+  p_lat double precision
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE
+SECURITY INVOKER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_row public.punto_interes;
+  v_feature jsonb;
+BEGIN
+  UPDATE public.punto_interes
+  SET
+    codigo    = p_codigo,
+    tipo      = p_tipo,
+    categoria = p_categoria,
+    nombre    = p_nombre,
+    geom      = st_setsrid(st_makepoint(round(p_lng::numeric, 6)::double precision, round(p_lat::numeric, 6)::double precision), 4326)
+  WHERE id = p_id
+  RETURNING * INTO v_row;
+
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  v_feature := jsonb_build_object(
+    'type', 'Feature',
+    'geometry', jsonb_build_object(
+      'type', 'Point',
+      'coordinates', jsonb_build_array(round(st_x(v_row.geom)::numeric, 6), round(st_y(v_row.geom)::numeric, 6))
+    ),
+    'properties', jsonb_build_object(
+      'id', v_row.id,
+      'codigo', v_row.codigo,
+      'tipo', v_row.tipo,
+      'categoria', v_row.categoria,
+      'nombre', v_row.nombre,
+      'edificio_codigo', v_row.edificio_codigo,
+      'edificio_nombre', v_row.edificio_nombre,
+      'piso', v_row.piso,
+      'accesible', v_row.accesible,
+      'nota', v_row.nota,
+      'horario', v_row.horario,
+      'telefono', v_row.telefono,
+      'extintor_agente', v_row.extintor_agente,
+      'extintor_kg', v_row.extintor_kg,
+      'extintor_vence', v_row.extintor_vence,
+      'foto_url', v_row.foto_url,
+      'creado_en', v_row.creado_en
+    )
+  );
+
+  RETURN jsonb_build_object('feature', v_feature, 'puntos', public.campo_listar_puntos());
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.campo_eliminar_punto(p_id text)
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE
+SECURITY INVOKER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  DELETE FROM public.punto_interes WHERE id = p_id;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+  RETURN jsonb_build_object('deletedId', p_id, 'puntos', public.campo_listar_puntos());
+END;
+$$;
 
 -- ----------------------------------------------------------------------------
 -- 7. Políticas RLS Condicionales para Supabase Cloud (Seguras en Docker Local)
@@ -517,9 +721,21 @@ BEGIN
       );
     END LOOP;
 
+    GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+    GRANT SELECT ON public.edificio, public.sendero_nodo, public.sendero, public.area, public.tipo_punto, public.punto_interes TO anon, authenticated;
+    GRANT ALL ON TABLE public.punto_interes TO service_role;
     GRANT SELECT ON public.v_resumen_infraestructura TO anon, authenticated;
     GRANT EXECUTE ON FUNCTION public.ruta(double precision, double precision, double precision, double precision, boolean, double precision) TO anon, authenticated;
     GRANT EXECUTE ON FUNCTION public.buscar(text) TO anon, authenticated;
+    GRANT EXECUTE ON FUNCTION public.campo_listar_puntos() TO anon, authenticated, service_role;
+
+    REVOKE ALL ON FUNCTION public.campo_crear_punto(text, text, text, text, text, double precision, double precision) FROM PUBLIC, anon, authenticated;
+    REVOKE ALL ON FUNCTION public.campo_actualizar_punto(text, text, text, text, text, double precision, double precision) FROM PUBLIC, anon, authenticated;
+    REVOKE ALL ON FUNCTION public.campo_eliminar_punto(text) FROM PUBLIC, anon, authenticated;
+
+    GRANT EXECUTE ON FUNCTION public.campo_crear_punto(text, text, text, text, text, double precision, double precision) TO service_role;
+    GRANT EXECUTE ON FUNCTION public.campo_actualizar_punto(text, text, text, text, text, double precision, double precision) TO service_role;
+    GRANT EXECUTE ON FUNCTION public.campo_eliminar_punto(text) TO service_role;
   END IF;
 END;
 $$;
