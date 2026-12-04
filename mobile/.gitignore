@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# Proyectos nativos generados por expo prebuild
+android/
+ios/
+
+# Builds y firma
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Entorno local
+.env
+.env.local
+.env.*.local
