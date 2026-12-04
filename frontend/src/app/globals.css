@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Paleta Institucional UAGRM Cobalto */
+  --background: oklch(0.988 0.003 250);
+  --foreground: oklch(0.185 0.028 256);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.185 0.028 256);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.185 0.028 256);
+  --primary: oklch(0.495 0.215 262.5);
+  --primary-foreground: oklch(0.988 0.004 250);
+  --secondary: oklch(0.955 0.011 254);
+  --secondary-foreground: oklch(0.24 0.032 256);
+  --muted: oklch(0.962 0.008 252);
+  --muted-foreground: oklch(0.475 0.024 256);
+  --accent: oklch(0.946 0.024 258);
+  --accent-foreground: oklch(0.32 0.125 262);
+  --destructive: oklch(0.555 0.22 25.5);
+  --border: oklch(0.892 0.014 252);
+  --input: oklch(0.875 0.016 252);
+  --ring: oklch(0.54 0.195 262.5);
+
+  /* Semántica cartográfica SIG */
+  --campus-cobalt: #1d4ed8;
+  --campus-cobalt-soft: #eff6ff;
+  --campus-crimson: #dc2626;
+  --campus-emerald: #059669;
+  --campus-amber: #d97706;
+  --campus-slate-hairline: #cbd5e1;
+
+  --chart-1: oklch(0.495 0.215 262.5);
+  --chart-2: oklch(0.58 0.16 162);
+  --chart-3: oklch(0.57 0.21 25);
+  --chart-4: oklch(0.71 0.16 70);
+  --chart-5: oklch(0.54 0.14 295);
+  --radius: 0.625rem;
+
+  --sidebar: oklch(0.985 0.004 250);
+  --sidebar-foreground: oklch(0.185 0.028 256);
+  --sidebar-primary: oklch(0.495 0.215 262.5);
+  --sidebar-primary-foreground: oklch(0.988 0.004 250);
+  --sidebar-accent: oklch(0.946 0.024 258);
+  --sidebar-accent-foreground: oklch(0.32 0.125 262);
+  --sidebar-border: oklch(0.892 0.014 252);
+  --sidebar-ring: oklch(0.54 0.195 262.5);
+}
+
+.dark {
+  --background: oklch(0.148 0.018 258);
+  --foreground: oklch(0.965 0.006 250);
+  --card: oklch(0.19 0.02 258);
+  --card-foreground: oklch(0.965 0.006 250);
+  --popover: oklch(0.19 0.02 258);
+  --popover-foreground: oklch(0.965 0.006 250);
+  --primary: oklch(0.62 0.19 260);
+  --primary-foreground: oklch(0.985 0.004 250);
+  --secondary: oklch(0.245 0.02 258);
+  --secondary-foreground: oklch(0.95 0.006 250);
+  --muted: oklch(0.235 0.018 258);
+  --muted-foreground: oklch(0.71 0.018 254);
+  --accent: oklch(0.27 0.04 260);
+  --accent-foreground: oklch(0.94 0.02 258);
+  --destructive: oklch(0.66 0.19 24);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.62 0.19 260);
+  --sidebar: oklch(0.18 0.02 258);
+  --sidebar-foreground: oklch(0.965 0.006 250);
+  --sidebar-primary: oklch(0.62 0.19 260);
+  --sidebar-primary-foreground: oklch(0.985 0.004 250);
+  --sidebar-accent: oklch(0.25 0.03 260);
+  --sidebar-accent-foreground: oklch(0.965 0.006 250);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.62 0.19 260);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  ::selection {
+    background-color: oklch(0.495 0.215 262.5 / 18%);
+    color: oklch(0.22 0.08 262);
+  }
+}
+
+/* Scrollbars sutiles */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.78 0.018 255 / 60%) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: oklch(0.78 0.018 255 / 65%);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(0.62 0.04 258 / 80%);
+}
+
+/* Ajustes limpios para controles MapLibre GL */
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(6px);
+  border-radius: 6px 0 0 0;
+}
+
+.maplibregl-canvas:focus {
+  outline: none;
+}
+
+.font-metric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

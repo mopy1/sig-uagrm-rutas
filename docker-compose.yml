@@ -1,0 +1,23 @@
+services:
+  postgis-db:
+    image: pgrouting/pgrouting:16-3.4-3.6
+    container_name: siguagrm_postgis
+    restart: "no"
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-siguagrm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-siguagrm_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-sig_uagrm_rutas}
+    volumes:
+      - siguagrm_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-siguagrm} -d ${POSTGRES_DB:-sig_uagrm_rutas}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  siguagrm_pgdata:
