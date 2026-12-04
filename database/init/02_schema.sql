@@ -133,14 +133,6 @@ AS $$
 DECLARE
   v_nodos integer := 0;
 BEGIN
-  -- Reiniciar enlaces origen/destino sin modificar `geom` (no re-dispara el trigger)
-  UPDATE public.sendero
-  SET origen = NULL,
-      destino = NULL
-  WHERE origen IS NOT NULL OR destino IS NOT NULL;
-
-  DELETE FROM public.sendero_nodo;
-
   -- Extraer extremos únicos redondeados a grilla 0.00001° (~1.1 m)
   INSERT INTO public.sendero_nodo (geom)
   SELECT DISTINCT st_setsrid(st_snaptogrid(p, 0.00001), 4326)
@@ -159,7 +151,8 @@ BEGIN
   FROM public.sendero_nodo n_o,
        public.sendero_nodo n_d
   WHERE n_o.geom = st_setsrid(st_snaptogrid(st_startpoint(s.geom), 0.00001), 4326)
-    AND n_d.geom = st_setsrid(st_snaptogrid(st_endpoint(s.geom), 0.00001), 4326);
+    AND n_d.geom = st_setsrid(st_snaptogrid(st_endpoint(s.geom), 0.00001), 4326)
+    AND (s.origen IS DISTINCT FROM n_o.id OR s.destino IS DISTINCT FROM n_d.id);
 
   SELECT count(*)::integer INTO v_nodos FROM public.sendero_nodo;
   RETURN v_nodos;
@@ -179,7 +172,7 @@ $$;
 
 DROP TRIGGER IF EXISTS sendero_armar_red_trg ON public.sendero;
 CREATE TRIGGER sendero_armar_red_trg
-  AFTER INSERT OR DELETE OR UPDATE OF geom ON public.sendero
+  AFTER INSERT OR UPDATE OF geom ON public.sendero
   FOR EACH STATEMENT
   EXECUTE FUNCTION public.trg_sendero_armar_red();
 
@@ -653,22 +646,6 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.campo_eliminar_punto(p_id text)
-RETURNS jsonb
-LANGUAGE plpgsql
-VOLATILE
-SECURITY INVOKER
-SET search_path = public, extensions
-AS $$
-BEGIN
-  DELETE FROM public.punto_interes WHERE id = p_id;
-  IF NOT FOUND THEN
-    RETURN NULL;
-  END IF;
-  RETURN jsonb_build_object('deletedId', p_id, 'puntos', public.campo_listar_puntos());
-END;
-$$;
-
 -- ----------------------------------------------------------------------------
 -- 7. Políticas RLS Condicionales para Supabase Cloud (Seguras en Docker Local)
 -- ----------------------------------------------------------------------------
@@ -731,11 +708,9 @@ BEGIN
 
     REVOKE ALL ON FUNCTION public.campo_crear_punto(text, text, text, text, text, double precision, double precision) FROM PUBLIC, anon, authenticated;
     REVOKE ALL ON FUNCTION public.campo_actualizar_punto(text, text, text, text, text, double precision, double precision) FROM PUBLIC, anon, authenticated;
-    REVOKE ALL ON FUNCTION public.campo_eliminar_punto(text) FROM PUBLIC, anon, authenticated;
 
     GRANT EXECUTE ON FUNCTION public.campo_crear_punto(text, text, text, text, text, double precision, double precision) TO service_role;
     GRANT EXECUTE ON FUNCTION public.campo_actualizar_punto(text, text, text, text, text, double precision, double precision) TO service_role;
-    GRANT EXECUTE ON FUNCTION public.campo_eliminar_punto(text) TO service_role;
   END IF;
 END;
 $$;

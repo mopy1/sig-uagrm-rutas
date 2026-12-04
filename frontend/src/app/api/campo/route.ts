@@ -43,13 +43,11 @@ const POI_TYPE_PREFIX: Record<PoiType, string> = {
 const DATA_DIR = path.join(process.cwd(), 'public', 'data');
 const POIS_FILE = path.join(DATA_DIR, 'puntos_interes.geojson');
 
-function getSupabaseServerClient(requireAdmin: boolean): SupabaseClient | null {
+function getSupabaseAdminClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '';
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '';
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '';
-  const key = requireAdmin ? serviceKey : serviceKey || anonKey;
-  if (!url || !key) return null;
-  return createClient(url, key, {
+  if (!url || !serviceKey) return null;
+  return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -133,7 +131,7 @@ async function readPoisFromSupabase(client: SupabaseClient): Promise<PoisFeature
 
 export async function GET(): Promise<NextResponse> {
   try {
-    const sb = getSupabaseServerClient(false);
+    const sb = getSupabaseAdminClient();
     if (sb) {
       try {
         const puntos = await readPoisFromSupabase(sb);
@@ -199,7 +197,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const categoria = POI_TYPE_TO_CATEGORY[rawPoi.tipo];
 
   try {
-    const sb = getSupabaseServerClient(true);
+    const sb = getSupabaseAdminClient();
     if (sb) {
       const current = await readPoisFromSupabase(sb);
       const id = `poi-${randomUUID().slice(0, 8)}`;
@@ -282,7 +280,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const sb = getSupabaseServerClient(true);
+    const sb = getSupabaseAdminClient();
     const puntos = sb ? await readPoisFromSupabase(sb) : await readPoisFile();
     const feature = puntos.features.find((f) => f.properties.id === body.id);
     if (!feature) {
@@ -367,17 +365,21 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const sb = getSupabaseServerClient(true);
+    const sb = getSupabaseAdminClient();
     if (sb) {
-      const { data, error } = await sb.rpc('campo_eliminar_punto', { p_id: id });
+      const { data: deletedRows, error } = await sb
+        .from('punto_interes')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) {
         return errorJson(error.message, 500);
       }
-      if (!data) {
+      if (!deletedRows || deletedRows.length === 0) {
         return errorJson(`Punto de interés no encontrado: ${id}`, 404);
       }
-      const res = data as { deletedId: string; puntos: PoisFeatureCollection };
-      return NextResponse.json({ ok: true, deletedId: res.deletedId, puntos: res.puntos }, { status: 200 });
+      const puntos = await readPoisFromSupabase(sb);
+      return NextResponse.json({ ok: true, deletedId: id, puntos }, { status: 200 });
     }
 
     const puntos = await readPoisFile();
