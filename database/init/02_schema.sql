@@ -239,11 +239,19 @@ BEGIN
   ELSE
     SELECT n.id INTO v_nodo_origen
     FROM public.sendero_nodo n
+    WHERE EXISTS (
+      SELECT 1 FROM public.sendero s
+      WHERE s.origen = n.id OR s.destino = n.id
+    )
     ORDER BY n.geom <-> v_origen_pt
     LIMIT 1;
 
     SELECT n.id INTO v_nodo_destino
     FROM public.sendero_nodo n
+    WHERE EXISTS (
+      SELECT 1 FROM public.sendero s
+      WHERE s.origen = n.id OR s.destino = n.id
+    )
     ORDER BY n.geom <-> v_destino_pt
     LIMIT 1;
 
