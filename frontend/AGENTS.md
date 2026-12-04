@@ -11,7 +11,7 @@
 frontend/
 ├── public/data/                              # Capas GeoJSON limpias (fallback local Zero-Config)
 │   ├── edificios.geojson                     # 179 polígonos MultiPolygon con altura_m (extrusión 3D)
-│   ├── senderos.geojson                      # 709 tramos LineString (accesible / gradas)
+│   ├── senderos.geojson                      # 746 tramos LineString (accesible / gradas)
 │   ├── areas_verdes.geojson                  # 22 polígonos de canchas, parques y explanadas
 │   ├── puntos_interes.geojson                # POIs marcados de seguridad, salud y acceso (5 tipos)
 │   └── perimetro_campus.geojson              # Perímetro del campus + máscara exterior

@@ -15,6 +15,9 @@ database/
 │   └── 03_seed.sql                  # Carga inicial generada automáticamente + SELECT public.armar_red()
 └── scripts/                         # Utilidades Python 3 estándar (sin dependencias externas)
     ├── clean_and_seed.py            # Limpia fuentes OSM -> 5 GeoJSON en frontend/public/data/ + 03_seed.sql
+    ├── topology.py                  # Nodificación de la red de senderos (cruces y uniones en T)
+    ├── renode_paths.py              # Re-nodifica senderos.geojson publicado y regenera 03_seed.sql (sin fuentes OSM)
+    ├── test_topology.py             # Tests unittest de topology.py
     └── export_shapefiles.py         # Exporta los GeoJSON limpios a Shapefiles (.shp WGS 84 <= 10 chars) para ArcMap 10.8
 ```
 
@@ -58,13 +61,21 @@ database/
 Lee en modo solo lectura los 4 GeoJSON fuente en `/mnt/c/Users/lmc/Documents/proyecto de sig/` (`mapa-uagrm.geojson`, `senderos.geojson`, `areas_verdes.geojson`, `explanadas_peatonales.geojson`) y ejecuta:
 1. **Filtrado de ruido externo:** excluye los 4 locales comerciales externos (`Crenland`, `Deny's`, `Farmacia Dayra`, `Mario`) dejando **179 edificios** universitarios (`102,310.57 m²` construidos).
 2. **Normalización y clasificación:** asigna códigos únicos (`CAMPUS-RECT`, `FICCT`, `FCET`, `COLISEO`, `M-N`, `EDIF-NNN`), categorías, estimación de pisos y altura `pisos * 3.6 m` + área geodésica esférica sobre WGS 84.
-3. **Nodificación topológica de senderos:** descompone `MultiLineString` en `LineString` y divide cada camino en los vértices interiores compartidos entre cruces OSM, logrando **709 segmentos** (`20,834.67 m`) conectados en una red peatonal navegable tanto por `pgr_dijkstra` como por el enrutador cliente.
+3. **Nodificación topológica de senderos (`topology.node_network`):** descompone `MultiLineString` en `LineString`, inserta el vértice de intersección en los cruces geométricos sin vértice común, ajusta los extremos sueltos a menos de `1 m` de otro sendero (uniones en T) y divide cada camino en los vértices interiores compartidos. Repite hasta estabilizar (idempotente), logrando **746 segmentos** (`20,834.84 m`). Los huecos mayores a `1 m` **no** se cierran automáticamente: requieren revisión en QGIS o levantamiento en campo.
 4. **Áreas verdes y explanadas:** unifica las 13 áreas deportivas/parques + 9 explanadas peatonales en **22 polígonos** (`38,185.78 m²`).
 5. **Perímetro y máscara exterior:** calcula el casco convexo (Andrew's monotone chain) de los 179 edificios, lo expande radialmente `~35 m` y genera `campus_boundary` + `exterior_mask` con anillos de orientación opuesta para MapLibre.
 6. **20 POIs semilla georreferenciados:** 4 entradas sobre bordes de senderos, 3 puntos de salud (SSU, DUBS, Salud Humana), 8 extintores en edificios clave, 3 salidas de emergencia y 2 puntos de encuentro/rampa sobre explanadas reales.
 7. **Emisión dual:** escribe los 5 GeoJSON en `frontend/public/data/` y regenera `database/init/03_seed.sql`.
 
-### 2. `database/scripts/export_shapefiles.py`
+### 2. `database/scripts/renode_paths.py`
+Aplica la misma nodificación de `topology.py` directamente sobre `frontend/public/data/senderos.geojson` (útil cuando no se dispone de las fuentes OSM originales), renumera los códigos `SEND-NNN` y regenera `database/init/03_seed.sql` sin alterar edificios, áreas ni POIs. Es idempotente.
+
+```bash
+python3 database/scripts/renode_paths.py
+python3 -m unittest discover -s database/scripts -p "test_*.py"
+```
+
+### 3. `database/scripts/export_shapefiles.py`
 Convierte las 5 capas limpias a ESRI Shapefile (`.shp`, `EPSG:4326`, UTF-8) usando `ogr2ogr` con alias SQLite `<= 10` caracteres para compatibilidad total con **ArcMap 10.8**. Si `ogr2ogr` no está instalado, imprime los comandos exactos y pasos alternativos en QGIS.
 
 ---
