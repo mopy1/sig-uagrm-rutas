@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "sig-uagrm-rutas",
+    "slug": "sig-uagrm-rutas",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "siguagrmrutas",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "@maplibre/maplibre-react-native"
+    ],
+    "android": {
+      "package": "bo.edu.uagrm.sigrutas"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
