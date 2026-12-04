@@ -28,6 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from topology import MIN_SEGMENT_M, node_network
+
 # --- Rutas del proyecto ---
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATABASE_DIR = SCRIPT_DIR.parent
@@ -565,31 +567,18 @@ def process_paths() -> list[dict[str, Any]]:
             if len(dedup) >= 2:
                 raw_lines.append((dedup, props))
 
-    # Paso 2: Detectar vértices compartidos entre >= 2 líneas (intersecciones OSM)
-    vertex_line_count: dict[tuple[float, float], int] = defaultdict(int)
-    for line_pts, _ in raw_lines:
-        for k in set(snap_key(pt) for pt in line_pts):
-            vertex_line_count[k] += 1
-
-    # Paso 3: Dividir en vértices interiores compartidos
-    split_segments: list[tuple[list[list[float]], dict[str, Any]]] = []
-    for line_pts, props in raw_lines:
-        current: list[list[float]] = [line_pts[0]]
-        for pt in line_pts[1:-1]:
-            current.append(pt)
-            if vertex_line_count[snap_key(pt)] > 1:
-                if len(current) >= 2:
-                    split_segments.append((current, props))
-                current = [pt]
-        current.append(line_pts[-1])
-        if len(current) >= 2:
-            split_segments.append((current, props))
+    # Paso 2: Nodificar cruces geométricos y uniones en T (< 1 m) sin vértice común
+    # Paso 3: Dividir en vértices interiores compartidos entre >= 2 líneas
+    split_segments: list[tuple[list[list[float]], dict[str, Any]]] = [
+        (segment, raw_lines[idx][1])
+        for idx, segment in node_network([line_pts for line_pts, _ in raw_lines])
+    ]
 
     # Paso 4: Construir features conformes a PathProperties
     features_out: list[dict[str, Any]] = []
     for seg_pts, props in split_segments:
         length_m = round(linestring_length_m(seg_pts), 2)
-        if length_m < 0.2:
+        if length_m < MIN_SEGMENT_M:
             continue
 
         seq_idx = len(features_out) + 1
