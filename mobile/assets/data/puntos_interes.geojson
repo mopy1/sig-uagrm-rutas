@@ -1,0 +1,527 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19732,
+          -17.77302
+        ]
+      },
+      "properties": {
+        "id": "poi-001",
+        "codigo": "ENT-001",
+        "tipo": "ENTRADA",
+        "categoria": "acceso",
+        "nombre": "Entrada Principal Av. Busch (Norte)",
+        "edificio_codigo": null,
+        "edificio_nombre": null,
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19144,
+          -17.77965
+        ]
+      },
+      "properties": {
+        "id": "poi-002",
+        "codigo": "ENT-002",
+        "tipo": "ENTRADA",
+        "categoria": "acceso",
+        "nombre": "Entrada 2do Anillo / Vicerrectorado (Sur)",
+        "edificio_codigo": "EDIF-007",
+        "edificio_nombre": "Aula Magna - DEA - DICAA - VICERECTORADO",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19007,
+          -17.77777
+        ]
+      },
+      "properties": {
+        "id": "poi-003",
+        "codigo": "ENT-003",
+        "tipo": "ENTRADA",
+        "categoria": "acceso",
+        "nombre": "Entrada Av. Centenario / Campus (Este)",
+        "edificio_codigo": "EDIF-040",
+        "edificio_nombre": "Facultad de Ciencias de la Salud Humana",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19898,
+          -17.77464
+        ]
+      },
+      "properties": {
+        "id": "poi-004",
+        "codigo": "ENT-004",
+        "tipo": "ENTRADA",
+        "categoria": "acceso",
+        "nombre": "Acceso Peatonal Módulos / FICCT (Oeste)",
+        "edificio_codigo": "EDIF-079",
+        "edificio_nombre": "Dirección Universitaria de Bienestar Social",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19453,
+          -17.77891
+        ]
+      },
+      "properties": {
+        "id": "poi-005",
+        "codigo": "MED-001",
+        "tipo": "CENTRO_MEDICO",
+        "categoria": "salud",
+        "nombre": "Seguro Social Universitario (SSU)",
+        "edificio_codigo": "EDIF-151",
+        "edificio_nombre": "Seguro Social Universitario",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19875,
+          -17.775968
+        ]
+      },
+      "properties": {
+        "id": "poi-006",
+        "codigo": "MED-002",
+        "tipo": "CENTRO_MEDICO",
+        "categoria": "salud",
+        "nombre": "Enfermería Bienestar Social (DUBS)",
+        "edificio_codigo": "EDIF-079",
+        "edificio_nombre": "Dirección Universitaria de Bienestar Social",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.190726,
+          -17.77669
+        ]
+      },
+      "properties": {
+        "id": "poi-007",
+        "codigo": "BOT-001",
+        "tipo": "BOTIQUIN",
+        "categoria": "salud",
+        "nombre": "Botiquín Facultad de Ciencias de la Salud Humana",
+        "edificio_codigo": "EDIF-040",
+        "edificio_nombre": "Facultad de Ciencias de la Salud Humana",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.192025,
+          -17.775417
+        ]
+      },
+      "properties": {
+        "id": "poi-008",
+        "codigo": "EXT-001",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "CAMPUS-RECT",
+        "edificio_nombre": "EDIFICIO RECTORADO",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.191633,
+          -17.778281
+        ]
+      },
+      "properties": {
+        "id": "poi-009",
+        "codigo": "EXT-002",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "EDIF-007",
+        "edificio_nombre": "Aula Magna - DEA - DICAA - VICERECTORADO",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.195109,
+          -17.776357
+        ]
+      },
+      "properties": {
+        "id": "poi-010",
+        "codigo": "EXT-003",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "FICCT",
+        "edificio_nombre": "Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.195069,
+          -17.775644
+        ]
+      },
+      "properties": {
+        "id": "poi-011",
+        "codigo": "EXT-004",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "FCET",
+        "edificio_nombre": "Facultad de Ciencias Exactas y Tecnología",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.194206,
+          -17.775561
+        ]
+      },
+      "properties": {
+        "id": "poi-012",
+        "codigo": "EXT-005",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "M-212",
+        "edificio_nombre": "Módulo 212",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.195821,
+          -17.777462
+        ]
+      },
+      "properties": {
+        "id": "poi-013",
+        "codigo": "EXT-006",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "M-248",
+        "edificio_nombre": "Módulo 248",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.196616,
+          -17.776777
+        ]
+      },
+      "properties": {
+        "id": "poi-014",
+        "codigo": "EXT-007",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "M-265",
+        "edificio_nombre": "Módulo 265",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.191712,
+          -17.778933
+        ]
+      },
+      "properties": {
+        "id": "poi-015",
+        "codigo": "EXT-008",
+        "tipo": "EXTINTOR",
+        "categoria": "seguridad",
+        "nombre": "Extinguidor",
+        "edificio_codigo": "COLISEO",
+        "edificio_nombre": "Coliseo",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19189,
+          -17.77926
+        ]
+      },
+      "properties": {
+        "id": "poi-016",
+        "codigo": "SAL-001",
+        "tipo": "SALIDA_EMERGENCIA",
+        "categoria": "seguridad",
+        "nombre": "Salida de Emergencia Coliseo / Vicerrectorado",
+        "edificio_codigo": "COLISEO",
+        "edificio_nombre": "Coliseo",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19536,
+          -17.77625
+        ]
+      },
+      "properties": {
+        "id": "poi-017",
+        "codigo": "SAL-002",
+        "tipo": "SALIDA_EMERGENCIA",
+        "categoria": "seguridad",
+        "nombre": "Salida de Emergencia FICCT / Módulos",
+        "edificio_codigo": "FICCT",
+        "edificio_nombre": "Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.19158,
+          -17.77582
+        ]
+      },
+      "properties": {
+        "id": "poi-018",
+        "codigo": "SAL-003",
+        "tipo": "SALIDA_EMERGENCIA",
+        "categoria": "seguridad",
+        "nombre": "Salida de Emergencia Rectorado",
+        "edificio_codigo": "CAMPUS-RECT",
+        "edificio_nombre": "EDIFICIO RECTORADO",
+        "piso": 0,
+        "accesible": true,
+        "nota": null,
+        "horario": null,
+        "telefono": null,
+        "extintor_agente": null,
+        "extintor_kg": null,
+        "extintor_vence": null,
+        "foto_url": null,
+        "creado_en": "2026-03-15T12:00:00+00:00"
+      }
+    }
+  ]
+}

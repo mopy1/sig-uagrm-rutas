@@ -4,6 +4,7 @@
     "slug": "sig-uagrm-rutas",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "scheme": "siguagrmrutas",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -12,7 +13,11 @@
       "@maplibre/maplibre-react-native"
     ],
     "android": {
-      "package": "bo.edu.uagrm.sigrutas"
+      "package": "bo.edu.uagrm.sigrutas",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f172a"
+      }
     },
     "experiments": {
       "typedRoutes": true
