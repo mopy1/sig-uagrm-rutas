@@ -1,11 +1,6 @@
-import {
-  Camera,
-  GeoJSONSource,
-  Layer,
-  Map,
-} from "@maplibre/maplibre-react-native";
+import { Camera, GeoJSONSource, Layer, Map } from "@maplibre/maplibre-react-native";
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import {
   CAMPUS_CENTER,
@@ -16,15 +11,25 @@ import {
 } from "@sig-uagrm/core";
 
 import { areas, edificios, puntosInteres, senderos } from "../assets/data";
-
-const MAP_STYLE = "https://demotiles.maplibre.org/style.json";
+import { FeatureDetailSheet } from "../src/features/map/components/FeatureDetailSheet";
+import { MapTopPanel } from "../src/features/map/components/MapTopPanel";
+import { useCampusMapSelection } from "../src/features/map/hooks/useCampusMapSelection";
+import { MAP_STYLE } from "../src/features/map/lib/map-style";
 
 export default function IndexScreen() {
+  const map = useCampusMapSelection(puntosInteres);
+
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <Map mapStyle={MAP_STYLE} style={styles.map} logo={false}>
+      <Map
+        mapStyle={MAP_STYLE}
+        style={styles.map}
+        logo={false}
+        onPress={map.handleMapPress}
+      >
         <Camera
+          ref={map.cameraRef}
           initialViewState={{
             center: CAMPUS_CENTER,
             zoom: HOME_VIEW.zoom,
@@ -44,7 +49,11 @@ export default function IndexScreen() {
           />
         </GeoJSONSource>
 
-        <GeoJSONSource id="edificios" data={edificios}>
+        <GeoJSONSource
+          id="edificios"
+          data={edificios}
+          onPress={map.handleBuildingPress}
+        >
           <Layer
             id="edificios-fill"
             type="fill"
@@ -60,7 +69,11 @@ export default function IndexScreen() {
           />
         </GeoJSONSource>
 
-        <GeoJSONSource id="puntos-interes" data={puntosInteres}>
+        <GeoJSONSource
+          id="puntos-interes"
+          data={puntosInteres}
+          onPress={map.handlePoiPress}
+        >
           <Layer
             id="puntos-interes-circle"
             type="circle"
@@ -74,11 +87,15 @@ export default function IndexScreen() {
         </GeoJSONSource>
       </Map>
 
-      <View style={styles.header} pointerEvents="none">
-        <Text style={styles.eyebrow}>UAGRM · Punto 22</Text>
-        <Text style={styles.title}>SIG UAGRM Rutas</Text>
-        <Text style={styles.subtitle}>Campus universitario · Santa Cruz</Text>
-      </View>
+      <MapTopPanel
+        query={map.query}
+        onChangeQuery={map.setQuery}
+        results={map.results}
+        onSubmit={map.handleSubmit}
+        onSelect={map.handleSelectPlace}
+      />
+
+      <FeatureDetailSheet selected={map.selected} onClose={map.handleClose} />
     </View>
   );
 }
@@ -90,35 +107,5 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
-  },
-  header: {
-    position: "absolute",
-    top: 56,
-    left: 16,
-    right: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(56, 189, 248, 0.35)",
-    backgroundColor: "rgba(15, 23, 42, 0.82)",
-  },
-  eyebrow: {
-    color: "#38bdf8",
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  title: {
-    color: "#f8fafc",
-    fontSize: 24,
-    fontWeight: "700",
-  },
-  subtitle: {
-    color: "#94a3b8",
-    fontSize: 13,
-    marginTop: 2,
   },
 });

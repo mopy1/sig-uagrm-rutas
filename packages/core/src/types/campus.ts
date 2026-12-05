@@ -1,0 +1,130 @@
+import type { LngLat } from "../config/campus";
+
+// ============================================================================
+// Contratos Geoespaciales compartidos (subconjunto usado por la app móvil)
+// ============================================================================
+
+export type BuildingCategory =
+  | "facultad"
+  | "modulo"
+  | "administrativo"
+  | "deportivo"
+  | "servicio";
+
+export interface BuildingProperties {
+  id: string;
+  codigo: string;
+  nombre: string;
+  categoria: BuildingCategory;
+  pisos: number;
+  pisos_estimado: boolean;
+  altura_m: number;
+  area_m2: number;
+  sin_nombre_osm: boolean;
+  descripcion?: string;
+}
+
+export interface MultiPolygonGeometry {
+  type: "MultiPolygon";
+  coordinates: number[][][][];
+}
+
+export interface BuildingFeature {
+  type: "Feature";
+  properties: BuildingProperties;
+  geometry: MultiPolygonGeometry;
+  id?: string | number;
+}
+
+export interface BuildingsFeatureCollection {
+  type: "FeatureCollection";
+  features: BuildingFeature[];
+}
+
+export type PoiType =
+  | "EXTINTOR"
+  | "CENTRO_MEDICO"
+  | "BOTIQUIN"
+  | "ENTRADA"
+  | "SALIDA_EMERGENCIA";
+
+export type PoiCategory = "seguridad" | "salud" | "acceso";
+
+export interface PoiProperties {
+  id: string;
+  codigo: string;
+  tipo: PoiType;
+  categoria: PoiCategory;
+  nombre: string;
+  edificio_codigo?: string | null;
+  edificio_nombre?: string | null;
+  piso: number;
+  accesible: boolean;
+  nota?: string | null;
+  horario?: string | null;
+  telefono?: string | null;
+  extintor_agente?: string | null;
+  extintor_kg?: number | null;
+  extintor_vence?: string | null;
+  foto_url?: string | null;
+  creado_en?: string;
+}
+
+export interface PointGeometry {
+  type: "Point";
+  coordinates: LngLat;
+}
+
+export interface PoiFeature {
+  type: "Feature";
+  properties: PoiProperties;
+  geometry: PointGeometry;
+  id?: string | number;
+}
+
+export interface PoisFeatureCollection {
+  type: "FeatureCollection";
+  features: PoiFeature[];
+}
+
+// ============================================================================
+// Búsqueda y selección
+// ============================================================================
+
+export type PlaceKind = "building" | "poi" | "coordinate";
+
+export interface SearchablePlace {
+  id: string;
+  kind: PlaceKind;
+  codigo: string;
+  nombre: string;
+  subtitulo: string;
+  categoria: string;
+  coordinates: LngLat;
+  buildingFeature?: BuildingFeature;
+  poiFeature?: PoiFeature;
+}
+
+export type SelectedFeature =
+  | { kind: "building"; feature: BuildingFeature }
+  | { kind: "poi"; feature: PoiFeature };
+
+// ============================================================================
+// Etiquetas legibles
+// ============================================================================
+
+export const BUILDING_CATEGORY_LABELS: Record<BuildingCategory, string> = {
+  facultad: "Facultad",
+  modulo: "Módulo académico",
+  administrativo: "Administrativo",
+  deportivo: "Deportivo",
+  servicio: "Infraestructura",
+};
+
+export const POI_TYPE_LABELS: Record<PoiType, string> = {
+  EXTINTOR: "Extinguidor",
+  CENTRO_MEDICO: "Centro médico",
+  BOTIQUIN: "Botiquín",
+  ENTRADA: "Entrada",
+  SALIDA_EMERGENCIA: "Salida de emergencia",
+};
