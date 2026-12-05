@@ -7,11 +7,15 @@ import {
 import { Pressable, Text, View } from "react-native";
 
 import { styles } from "./FeatureDetailSheet.styles";
+import { PoiAdminActions } from "./PoiAdminActions";
 
 interface FeatureDetailSheetProps {
   selected: SelectedFeature | null;
   onClose: () => void;
   onTraceRoute: (poi: PoiFeature) => void;
+  isAdmin: boolean;
+  onEditPoi: (poi: PoiFeature) => void;
+  onDeletePoi: (poi: PoiFeature) => void;
 }
 
 function buildDetail(selected: SelectedFeature) {
@@ -48,6 +52,9 @@ export function FeatureDetailSheet({
   selected,
   onClose,
   onTraceRoute,
+  isAdmin,
+  onEditPoi,
+  onDeletePoi,
 }: FeatureDetailSheetProps) {
   if (!selected) return null;
 
@@ -71,16 +78,26 @@ export function FeatureDetailSheet({
       {detail.meta ? <Text style={styles.meta}>{detail.meta}</Text> : null}
 
       {selected.kind === "poi" ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onTraceRoute(selected.feature)}
-          style={({ pressed }) => [
-            styles.primary,
-            pressed && styles.primaryPressed,
-          ]}
-        >
-          <Text style={styles.primaryText}>Trazar ruta</Text>
-        </Pressable>
+        <>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onTraceRoute(selected.feature)}
+            style={({ pressed }) => [
+              styles.primary,
+              pressed && styles.primaryPressed,
+            ]}
+          >
+            <Text style={styles.primaryText}>Trazar ruta</Text>
+          </Pressable>
+
+          {isAdmin ? (
+            <PoiAdminActions
+              poi={selected.feature}
+              onEdit={onEditPoi}
+              onDelete={onDeletePoi}
+            />
+          ) : null}
+        </>
       ) : null}
     </View>
   );

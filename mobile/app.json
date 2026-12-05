@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "sig-uagrm-rutas",
+    "name": "SIG UAGRM Rutas",
     "slug": "sig-uagrm-rutas",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "siguagrmrutas",
@@ -16,10 +16,22 @@
         {
           "locationWhenInUsePermission": "Permite a SIG UAGRM Rutas mostrar tu ubicación dentro del campus."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Permite a SIG UAGRM Rutas tomar fotos de los puntos de seguridad del campus.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "android": {
       "package": "bo.edu.uagrm.sigrutas",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f172a"

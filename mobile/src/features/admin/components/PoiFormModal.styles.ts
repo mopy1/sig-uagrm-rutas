@@ -1,0 +1,197 @@
+import { StyleSheet } from "react-native";
+
+export const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(2, 6, 23, 0.72)",
+  },
+  card: {
+    maxHeight: "92%",
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(56, 189, 248, 0.3)",
+    backgroundColor: "#0f172a",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  title: {
+    color: "#f8fafc",
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  closeButton: {
+    padding: 8,
+    borderRadius: 999,
+    backgroundColor: "rgba(148, 163, 184, 0.15)",
+  },
+  body: {
+    marginTop: 4,
+  },
+  bodyContent: {
+    paddingBottom: 18,
+  },
+  label: {
+    color: "#cbd5e1",
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: 14,
+    marginBottom: 6,
+  },
+  input: {
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(148, 163, 184, 0.4)",
+    backgroundColor: "rgba(2, 6, 23, 0.65)",
+    color: "#f8fafc",
+    fontSize: 15,
+  },
+  inputDisabled: {
+    color: "#64748b",
+    backgroundColor: "rgba(2, 6, 23, 0.35)",
+  },
+  types: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  typeChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    backgroundColor: "rgba(30, 41, 59, 0.8)",
+  },
+  typeChipActive: {
+    borderColor: "#38bdf8",
+    backgroundColor: "rgba(56, 189, 248, 0.2)",
+  },
+  typeText: {
+    color: "#cbd5e1",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  typeTextActive: {
+    color: "#38bdf8",
+  },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  coordRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  coordText: {
+    flex: 1,
+    color: "#f8fafc",
+    fontSize: 15,
+    fontVariant: ["tabular-nums"],
+  },
+  gpsButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "rgba(56, 189, 248, 0.12)",
+  },
+  gpsText: {
+    color: "#38bdf8",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  photoBlock: {
+    marginTop: 4,
+  },
+  photo: {
+    width: "100%",
+    height: 150,
+    borderRadius: 14,
+    backgroundColor: "#1e293b",
+  },
+  photoPlaceholder: {
+    width: "100%",
+    height: 110,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    backgroundColor: "rgba(2, 6, 23, 0.4)",
+  },
+  photoActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 10,
+  },
+  secondaryButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+    backgroundColor: "rgba(56, 189, 248, 0.12)",
+  },
+  secondaryButtonPressed: {
+    backgroundColor: "rgba(56, 189, 248, 0.25)",
+  },
+  secondaryText: {
+    color: "#38bdf8",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  removePhoto: {
+    color: "#fca5a5",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  hint: {
+    color: "#64748b",
+    fontSize: 11,
+    lineHeight: 15,
+    marginTop: 8,
+  },
+  error: {
+    color: "#fca5a5",
+    fontSize: 13,
+    marginTop: 10,
+  },
+  saveButton: {
+    marginTop: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 14,
+    borderRadius: 999,
+    backgroundColor: "#38bdf8",
+  },
+  saveButtonDisabled: {
+    backgroundColor: "rgba(56, 189, 248, 0.35)",
+  },
+  saveButtonPressed: {
+    backgroundColor: "#7dd3fc",
+  },
+  saveText: {
+    color: "#0f172a",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+});

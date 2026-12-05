@@ -194,3 +194,67 @@ export const POI_TYPE_LABELS: Record<PoiType, string> = {
   ENTRADA: "Entrada",
   SALIDA_EMERGENCIA: "Salida de emergencia",
 };
+
+/** Orden canónico de tipos para selectores de UI. */
+export const POI_TYPE_ORDER: PoiType[] = [
+  "EXTINTOR",
+  "CENTRO_MEDICO",
+  "BOTIQUIN",
+  "ENTRADA",
+  "SALIDA_EMERGENCIA",
+];
+
+// ============================================================================
+// Contratos de la API /api/campo (auth por PIN administrativo)
+// ============================================================================
+
+export interface CampoGetResponse {
+  ok: true;
+  puntos: PoisFeatureCollection;
+}
+
+export interface CampoCreatePoiPayload {
+  tipo: PoiType;
+  nombre?: string;
+  coordinates: LngLat;
+  /**
+   * El backend actual fuerza `accesible = true`; se envía igualmente para
+   * dejar preparada la futura persistencia de este campo.
+   */
+  accesible?: boolean;
+  /** URI local de la foto. TODO: subir a Supabase Storage/S3 y guardar URL. */
+  foto_url?: string | null;
+}
+
+export type CampoPostRequest =
+  | { action: "verify_pin" }
+  | { action: "create_poi"; poi: CampoCreatePoiPayload };
+
+export interface CampoPoiMutationResponse {
+  ok: true;
+  feature: PoiFeature;
+  puntos: PoisFeatureCollection;
+}
+
+export interface CampoPatchRequest {
+  action: "update_poi";
+  id: string;
+  patch: {
+    tipo?: PoiType;
+    nombre?: string;
+    coordinates?: LngLat;
+    accesible?: boolean;
+    foto_url?: string | null;
+  };
+}
+
+export interface CampoDeleteResponse {
+  ok: true;
+  deletedId: string;
+  puntos: PoisFeatureCollection;
+}
+
+export interface CampoErrorResponse {
+  ok: false;
+  error: string;
+}

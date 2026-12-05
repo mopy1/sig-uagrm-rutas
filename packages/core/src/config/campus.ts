@@ -47,3 +47,19 @@ export const MAX_ZOOM = 20;
 
 /** Velocidad peatonal promedio usada para estimar tiempos de caminata. */
 export const WALKING_SPEED_MPS = 1.25;
+
+/**
+ * Comprueba si una coordenada `[lng, lat]` cae dentro de los límites del
+ * campus. Se usa para validar capturas GPS y altas/ediciones de POIs antes
+ * de enviarlas a `/api/campo`.
+ */
+export function isWithinCampusBounds(coordinates: LngLat): boolean {
+  const [lng, lat] = coordinates;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return false;
+  return (
+    lng >= MAX_BOUNDS[0][0] &&
+    lng <= MAX_BOUNDS[1][0] &&
+    lat >= MAX_BOUNDS[0][1] &&
+    lat <= MAX_BOUNDS[1][1]
+  );
+}

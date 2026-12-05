@@ -8,9 +8,10 @@ import type { NativeSyntheticEvent } from "react-native";
 import type {
   LineStringFeatureCollection,
   LngLat,
+  PoisFeatureCollection,
 } from "@sig-uagrm/core";
 
-import { areas, edificios, puntosInteres, senderos } from "../../../../assets/data";
+import { areas, edificios, senderos } from "../../../../assets/data";
 
 const EMPTY_ROUTE: LineStringFeatureCollection = {
   type: "FeatureCollection",
@@ -36,6 +37,7 @@ interface CampusMapLayersProps {
   onPoiPress: (event: NativeSyntheticEvent<PressEventWithFeatures>) => void;
   routeGeoJson: LineStringFeatureCollection | null;
   userLocation: LngLat | null;
+  puntos: PoisFeatureCollection;
 }
 
 export function CampusMapLayers({
@@ -43,6 +45,7 @@ export function CampusMapLayers({
   onPoiPress,
   routeGeoJson,
   userLocation,
+  puntos,
 }: CampusMapLayersProps) {
   return (
     <>
@@ -92,11 +95,7 @@ export function CampusMapLayers({
         />
       </GeoJSONSource>
 
-      <GeoJSONSource
-        id="puntos-interes"
-        data={puntosInteres}
-        onPress={onPoiPress}
-      >
+      <GeoJSONSource id="puntos-interes" data={puntos} onPress={onPoiPress}>
         <Layer
           id="puntos-interes-circle"
           type="circle"

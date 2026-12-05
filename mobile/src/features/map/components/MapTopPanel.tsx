@@ -1,5 +1,18 @@
 import type { SearchablePlace } from "@sig-uagrm/core";
-import { Pressable, Text, TextInput, View } from "react-native";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
+import {
+  Keyboard,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { styles } from "./MapTopPanel.styles";
 
@@ -9,6 +22,8 @@ interface MapTopPanelProps {
   results: SearchablePlace[];
   onSubmit: () => void;
   onSelect: (place: SearchablePlace) => void;
+  hasSelection: boolean;
+  collapseSignal: number;
 }
 
 export function MapTopPanel({
@@ -17,19 +32,63 @@ export function MapTopPanel({
   results,
   onSubmit,
   onSelect,
+  hasSelection,
+  collapseSignal,
 }: MapTopPanelProps) {
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const [focused, setFocused] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  const collapse = useCallback(() => {
+    Keyboard.dismiss();
+    inputRef.current?.blur();
+    setFocused(false);
+    setCollapsed(true);
+  }, []);
+
+  useEffect(() => {
+    if (collapseSignal > 0) collapse();
+  }, [collapseSignal, collapse]);
+
+  useEffect(() => {
+    if (hasSelection) collapse();
+  }, [hasSelection, collapse]);
+
+  const handleSelect = (place: SearchablePlace) => {
+    collapse();
+    onSelect(place);
+  };
+
+  const handleSubmit = () => {
+    if (results.length > 0) collapse();
+    onSubmit();
+  };
+
   const hasQuery = query.trim().length > 0;
+  const showResults = focused && !hasSelection && results.length > 0;
+  const showEmpty =
+    focused && !hasSelection && hasQuery && results.length === 0;
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>UAGRM · Punto 22</Text>
-      <Text style={styles.title}>SIG UAGRM Rutas</Text>
-      <Text style={styles.subtitle}>Campus universitario · Santa Cruz</Text>
+      {collapsed ? null : (
+        <>
+          <Text style={styles.eyebrow}>UAGRM · Punto 22</Text>
+          <Text style={styles.title}>SIG UAGRM Rutas</Text>
+          <Text style={styles.subtitle}>Campus universitario · Santa Cruz</Text>
+        </>
+      )}
 
       <TextInput
+        ref={inputRef}
         value={query}
         onChangeText={onChangeQuery}
-        onSubmitEditing={onSubmit}
+        onSubmitEditing={handleSubmit}
+        onFocus={() => {
+          setFocused(true);
+          setCollapsed(false);
+        }}
+        onBlur={() => setFocused(false)}
         placeholder="Buscar punto de interés…"
         placeholderTextColor="#64748b"
         returnKeyType="search"
@@ -38,16 +97,16 @@ export function MapTopPanel({
         style={styles.input}
       />
 
-      {hasQuery && results.length === 0 ? (
+      {showEmpty ? (
         <Text style={styles.empty}>Sin resultados para «{query.trim()}»</Text>
       ) : null}
 
-      {results.length > 0 ? (
+      {showResults ? (
         <View style={styles.results}>
           {results.map((place) => (
             <Pressable
               key={place.id}
-              onPress={() => onSelect(place)}
+              onPress={() => handleSelect(place)}
               style={({ pressed }) => [
                 styles.resultRow,
                 pressed && styles.resultRowPressed,
