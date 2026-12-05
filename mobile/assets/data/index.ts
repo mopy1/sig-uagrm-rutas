@@ -1,6 +1,7 @@
 import type { FeatureCollection } from "geojson";
 import type {
   BuildingsFeatureCollection,
+  PathsFeatureCollection,
   PoisFeatureCollection,
 } from "@sig-uagrm/core";
 
@@ -10,6 +11,6 @@ const areas = require("./areas_verdes.geojson") as FeatureCollection;
 const edificios = require("./edificios.geojson") as BuildingsFeatureCollection;
 const perimetro = require("./perimetro_campus.geojson") as FeatureCollection;
 const puntosInteres = require("./puntos_interes.geojson") as PoisFeatureCollection;
-const senderos = require("./senderos.geojson") as FeatureCollection;
+const senderos = require("./senderos.geojson") as PathsFeatureCollection;
 
 export { areas, edificios, perimetro, puntosInteres, senderos };

@@ -10,7 +10,13 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permite a SIG UAGRM Rutas mostrar tu ubicación dentro del campus."
+        }
+      ]
     ],
     "android": {
       "package": "bo.edu.uagrm.sigrutas",

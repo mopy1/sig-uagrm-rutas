@@ -18,7 +18,7 @@ import {
   type SelectedFeature,
 } from "@sig-uagrm/core";
 
-const DETAIL_ZOOM = 17.6;
+import { DETAIL_ZOOM, safeFlyTo } from "../lib/camera";
 
 /**
  * Estado e interacción del mapa móvil: búsqueda de POIs, selección de
@@ -34,16 +34,20 @@ export function useCampusMapSelection(puntos: PoisFeatureCollection) {
     [puntos, query],
   );
 
-  const flyTo = useCallback((center: LngLat) => {
-    cameraRef.current?.flyTo({ center, zoom: DETAIL_ZOOM, duration: 900 });
+  const flyTo = useCallback((center: LngLat, zoom = DETAIL_ZOOM) => {
+    safeFlyTo(cameraRef.current, center, zoom);
   }, []);
 
   const handleSelectPlace = useCallback(
     (place: SearchablePlace) => {
-      const selection = placeToSelectedFeature(place);
-      if (!selection) return;
-      setSelected(selection);
-      flyTo(place.coordinates);
+      try {
+        const selection = placeToSelectedFeature(place);
+        if (!selection) return;
+        setSelected(selection);
+        flyTo(place.coordinates);
+      } catch (error) {
+        console.warn("[map] Error al seleccionar un lugar", error);
+      }
     },
     [flyTo],
   );
@@ -54,24 +58,32 @@ export function useCampusMapSelection(puntos: PoisFeatureCollection) {
 
   const handlePoiPress = useCallback(
     (event: NativeSyntheticEvent<PressEventWithFeatures>) => {
-      event.stopPropagation();
-      const feature = event.nativeEvent.features[0] as PoiFeature | undefined;
-      if (!feature?.properties?.id) return;
-      setSelected({ kind: "poi", feature });
-      flyTo(poiToPlace(feature).coordinates);
+      try {
+        event.stopPropagation();
+        const feature = event.nativeEvent.features[0] as PoiFeature | undefined;
+        if (!feature?.properties?.id) return;
+        setSelected({ kind: "poi", feature });
+        flyTo(poiToPlace(feature).coordinates);
+      } catch (error) {
+        console.warn("[map] Error al tocar un punto de interés", error);
+      }
     },
     [flyTo],
   );
 
   const handleBuildingPress = useCallback(
     (event: NativeSyntheticEvent<PressEventWithFeatures>) => {
-      event.stopPropagation();
-      const feature = event.nativeEvent.features[0] as
-        | BuildingFeature
-        | undefined;
-      if (!feature?.properties?.id) return;
-      setSelected({ kind: "building", feature });
-      flyTo(getBuildingCenter(feature));
+      try {
+        event.stopPropagation();
+        const feature = event.nativeEvent.features[0] as
+          | BuildingFeature
+          | undefined;
+        if (!feature?.properties?.id) return;
+        setSelected({ kind: "building", feature });
+        flyTo(getBuildingCenter(feature));
+      } catch (error) {
+        console.warn("[map] Error al tocar un edificio", error);
+      }
     },
     [flyTo],
   );
@@ -85,6 +97,7 @@ export function useCampusMapSelection(puntos: PoisFeatureCollection) {
     selected,
     results,
     cameraRef,
+    flyTo,
     handleSelectPlace,
     handleSubmit,
     handlePoiPress,

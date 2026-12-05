@@ -87,6 +87,35 @@ export interface PoisFeatureCollection {
   features: PoiFeature[];
 }
 
+export type PathType = "peatonal" | "interno" | "calle";
+
+export interface PathProperties {
+  id: string;
+  codigo: string;
+  nombre: string | null;
+  tipo: PathType;
+  superficie: string | null;
+  accesible: boolean;
+  longitud_m: number;
+}
+
+export interface LineStringGeometry {
+  type: "LineString";
+  coordinates: LngLat[];
+}
+
+export interface PathFeature {
+  type: "Feature";
+  properties: PathProperties;
+  geometry: LineStringGeometry;
+  id?: string | number;
+}
+
+export interface PathsFeatureCollection {
+  type: "FeatureCollection";
+  features: PathFeature[];
+}
+
 // ============================================================================
 // Búsqueda y selección
 // ============================================================================
@@ -108,6 +137,43 @@ export interface SearchablePlace {
 export type SelectedFeature =
   | { kind: "building"; feature: BuildingFeature }
   | { kind: "poi"; feature: PoiFeature };
+
+// ============================================================================
+// Motor de rutas
+// ============================================================================
+
+export interface LineStringFeature {
+  type: "Feature";
+  properties: Record<string, unknown>;
+  geometry: LineStringGeometry;
+  id?: string | number;
+}
+
+export interface LineStringFeatureCollection {
+  type: "FeatureCollection";
+  features: LineStringFeature[];
+}
+
+export interface NearbySafetyPoint {
+  poi: PoiFeature;
+  distanceToRouteM: number;
+  alongRouteM: number;
+}
+
+export interface RouteResult {
+  found: boolean;
+  reason?: string;
+  origin: SearchablePlace;
+  destination: SearchablePlace;
+  soloAccesible: boolean;
+  safetyRadiusM: number;
+  distanceM: number;
+  durationMin: number;
+  routeCoordinates: LngLat[];
+  routeGeoJson: LineStringFeatureCollection;
+  connectorGeoJson: LineStringFeatureCollection;
+  safetyPoints: NearbySafetyPoint[];
+}
 
 // ============================================================================
 // Etiquetas legibles

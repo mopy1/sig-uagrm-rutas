@@ -1,6 +1,7 @@
 import {
   BUILDING_CATEGORY_LABELS,
   POI_TYPE_LABELS,
+  type PoiFeature,
   type SelectedFeature,
 } from "@sig-uagrm/core";
 import { Pressable, Text, View } from "react-native";
@@ -10,6 +11,7 @@ import { styles } from "./FeatureDetailSheet.styles";
 interface FeatureDetailSheetProps {
   selected: SelectedFeature | null;
   onClose: () => void;
+  onTraceRoute: (poi: PoiFeature) => void;
 }
 
 function buildDetail(selected: SelectedFeature) {
@@ -45,6 +47,7 @@ function buildDetail(selected: SelectedFeature) {
 export function FeatureDetailSheet({
   selected,
   onClose,
+  onTraceRoute,
 }: FeatureDetailSheetProps) {
   if (!selected) return null;
 
@@ -66,6 +69,19 @@ export function FeatureDetailSheet({
       <Text style={styles.title}>{detail.title}</Text>
       <Text style={styles.code}>{detail.code}</Text>
       {detail.meta ? <Text style={styles.meta}>{detail.meta}</Text> : null}
+
+      {selected.kind === "poi" ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onTraceRoute(selected.feature)}
+          style={({ pressed }) => [
+            styles.primary,
+            pressed && styles.primaryPressed,
+          ]}
+        >
+          <Text style={styles.primaryText}>Trazar ruta</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

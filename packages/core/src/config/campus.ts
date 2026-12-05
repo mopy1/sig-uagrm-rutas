@@ -44,3 +44,6 @@ export const HOME_VIEW = {
 
 export const MIN_ZOOM = 15.0;
 export const MAX_ZOOM = 20;
+
+/** Velocidad peatonal promedio usada para estimar tiempos de caminata. */
+export const WALKING_SPEED_MPS = 1.25;

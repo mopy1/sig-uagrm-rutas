@@ -4,7 +4,7 @@ export const styles = StyleSheet.create({
   sheet: {
     position: "absolute",
     left: 16,
-    right: 16,
+    right: 84,
     bottom: 24,
     paddingHorizontal: 18,
     paddingVertical: 16,
@@ -54,5 +54,20 @@ export const styles = StyleSheet.create({
     color: "#cbd5e1",
     fontSize: 14,
     marginTop: 8,
+  },
+  primary: {
+    marginTop: 14,
+    alignItems: "center",
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: "#38bdf8",
+  },
+  primaryPressed: {
+    backgroundColor: "#7dd3fc",
+  },
+  primaryText: {
+    color: "#0f172a",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });
