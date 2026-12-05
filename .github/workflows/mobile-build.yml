@@ -53,14 +53,69 @@ jobs:
           EXPO_NO_TELEMETRY: "1"
         run: npx expo prebuild --platform android --non-interactive --no-install
 
-      - name: Build debug APK
+      - name: Configure release signing (debug keystore)
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          app_dir = Path("android/app")
+          keystore = app_dir / "debug.keystore"
+          if not keystore.exists():
+              subprocess.run(
+                  [
+                      "keytool", "-genkeypair", "-v",
+                      "-keystore", str(keystore),
+                      "-storepass", "android",
+                      "-keypass", "android",
+                      "-alias", "androiddebugkey",
+                      "-keyalg", "RSA",
+                      "-keysize", "2048",
+                      "-validity", "10000",
+                      "-dname", "CN=Android Debug,O=Android,C=US",
+                  ],
+                  check=True,
+              )
+
+          gradle = app_dir / "build.gradle"
+          source = gradle.read_text()
+          if not re.search(r"signingConfigs\s*\{", source) or "debug.keystore" not in source:
+              raise SystemExit("No se encontró signingConfigs con debug.keystore en android/app/build.gradle")
+
+          # Fuerza que el buildType release use la firma de debug (PoC instalable).
+          if re.search(r"release\s*\{[^}]*signingConfig\s+signingConfigs\.debug", source):
+              patched = source
+          else:
+              patched, replacements = re.subn(
+                  r"(release\s*\{[^}]*?signingConfig\s+)signingConfigs\.[A-Za-z0-9_]+",
+                  r"\1signingConfigs.debug",
+                  source,
+                  count=1,
+              )
+              if replacements == 0:
+                  patched, replacements = re.subn(
+                      r"(release\s*\{)",
+                      r"\1\n            signingConfig signingConfigs.debug",
+                      source,
+                      count=1,
+                  )
+              if replacements == 0:
+                  raise SystemExit("No se pudo parchear el buildType release")
+
+          gradle.write_text(patched)
+          print("release -> signingConfigs.debug OK")
+          PY
+
+      - name: Build release APK
         working-directory: mobile/android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: sig-uagrm-rutas-preview-apk
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
